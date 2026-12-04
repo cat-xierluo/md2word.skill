@@ -2,6 +2,29 @@
 
 本文件记录 md2word 技能的所有重要变更。
 
+## [1.3.8] - 2026-09-23
+
+### 修复
+- **Markdown 水平线在 Word 中折成两行**。旧实现用重复字符画线，字体回退后字符总宽可能超出正文栏宽。现在使用 Word 原生段落底边框（`w:pBdr/w:bottom`），按正文栏宽绘制单线。默认 `border_size` 为 6（0.75 pt），颜色沿用配置。
+- 兼容保留：`horizontal_rule.style: character` 显式指定时仍走旧重复字符渲染（`character`/`repeat_count`/`font`/`size` 语义不变）。
+
+### 改进
+- 全部 6 个预设 yaml（academic/book-publish/legal/minimal/report/service-plan）与 `assets/config-template.yaml`、`scripts/config.py` 默认值、`scripts/extract_template_config.py` 模板提取默认值同步新增 `style: border` + `border_size`/`border_space` 键。
+- `references/config-reference.md` 分割线章节补 border/character 双模式说明与历史缺陷归因。
+
+### 文档完善
+
+- 补齐与 SKILL.md `license: MIT` 一致的标准 `LICENSE.txt`，使单 Skill ZIP 和专家套件 ZIP 都能携带完整许可文本。
+
+### 独立安装包
+
+- 从 Git 中已跟踪的发布提交生成 ZIP，排除本机 Word 模板。自定义模板仍可通过 `--template` 指定。
+
+### 验证
+- `python3 -m unittest test_regressions` 26/26 通过（含新增 2 例：三预设默认 border 渲染断言 pBdr/bottom@single、character 模式回退断言；原有 2 处按字符行匹配的断言改为按段落底边框匹配）。
+- 端到端用 `--preset=legal` 转换一份含两条水平线的法律文档，并在 LibreOffice 渲染结果中逐页核对，两条分割线均为完整单线，与正文栏宽对齐。
+- 修复前复现：同一最小样例（`# 测试 / 第一段。/ ---`）在旧代码下渲染确认折成两行（第一行占满栏宽、第二行居中残段），定位机制为 U+2500 字体回退全角宽度。
+
 ## [1.3.5] - 2026-08-26
 
 ### 修复
